@@ -1,0 +1,25 @@
+     // --- TES DONNÉES (Tes contacts sont ICI dans SUJET) ---
+        const LIBRARY = {
+            sujet: [
+                { word: "Moi", label: "Moi", img: "", color: "var(--sujet)" },
+                { word: "Marie", label: "Marie", img: "images/marie2.p", color: "var(--sujet)" },
+                { word: "steeve", label: "steeve", img: "images/steeve.jpg", color: "var(--sujet)" },
+                { word: "noah", label: "noah", img: "images/noah.jpg", color: "var(--sujet)" },
+{ word: "Eric", label: "éric", img: "éric", color: "var(--sujet)" },
+{ word: "L\'infirmiere", label: "infirmiere", img: "infirmiere.png", color: "var(--sujet)" },
+{ word: "noah", label: "noah", img: "", color: "var(--sujet)" },
+{ word: "noah", label: "noah", img: "", color: "var(--sujet)" },
+            ],
+            verbe: [
+                { word: "mange", label: "Manger", img: "https://cdn-icons-png.flaticon.com/128/1046/1046857.png", color: "var(--verbe)" }
+            ],
+            cod: [
+                { word: "la chaise", label: "Chaise", img: "https://cdn-icons-png.flaticon.com/128/2503/2503901.png", color: "var(--cod)" }
+            ],
+            lieu: [
+                { word: "à la maison", label: "Maison", img: "https://cdn-icons-png.flaticon.com/128/619/619032.png", color: "var(--lieu)" }
+            ],
+            temps: [
+                { word: "maintenant", label: "Maintenant", img: "https://cdn-icons-png.flaticon.com/128/3563/3563417.png", color: "var(--temps)" }
+            ]
+        };

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Com AVC - Aide</title>
+    <style>
+        :root { --primary-color: #2c3e50; --accent-color: #e74c3c; }
+        
+        body, html { 
+            margin: 0; 
+            height: 100%; 
+            overflow: hidden; 
+            background-color: #1a1a1a; 
+            font-family: Arial, sans-serif;
+        }
+        
+        /* Grille Menu Principal */
+        .grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr 1fr; 
+            grid-template-rows: 1fr 1fr 1fr; 
+            height: 100vh; 
+            gap: 15px; 
+            padding: 15px; 
+            box-sizing: border-box;
+        }
+
+        .button { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            border-radius: 30px; 
+            border: 8px solid rgba(255,255,255,0.1);
+            cursor: pointer; 
+            transition: transform 0.1s;
+            overflow: hidden;
+        }
+
+        .button:active { transform: scale(0.92); filter: brightness(1.2); }
+
+        img { width: 70%; height: auto; object-fit: contain; pointer-events: none; }
+
+        /* Couleurs Menu */
+        .yellow { background-color: #f1c40f; }
+        .red    { background-color: #e74c3c; }
+        .green  { background-color: #2ecc71; }
+        .blue   { background-color: #3498db; }
+        .purple { background-color: #9b59b6; }
+        .orange { background-color: #e67e22; }
+
+    </style>
+</head>
+<body>
+
+<div class="grid" id="main-menu">
+    <div class="button yellow" onclick="parler('Je veux aller dans le fauteuil')">
+        <img src="images/fauteuil.png">
+    </div>
+
+    <div class="button red" onclick="allerADouleur()">
+        <img src="images/douleur.jpg">
+        <span style="color:white; font-weight:bold; margin-top:5px;">J'AI MAL</span>
+    </div>
+
+    <div class="button green" onclick="parler('Je veux aller me balader dehors')">
+        <img src="images/balade.PNG">
+    </div>
+
+    <div class="button purple" onclick="parler('Je veux me reposer ou dormir')">
+        <img src="images/lit.jpg">
+    </div>
+
+    <div class="button blue" onclick="parler('je suis mal mis')">
+        <img src="images/malmis.png">
+    </div>
+
+    <div class="button orange" onclick="parler('je t\'aime ma petite femme chérie')">
+        <img src="images/marie.jpg">
+    </div>
+    
+    <div class="button orange" onclick="allerADialogue()">
+        <img src="images/dialogue.png">
+    </div>
+
+    <div class="button red" onclick="parler('j\'ai une crampe')">
+        <img src="images/crampe.png">
+    </div>
+
+    <div class="button green" onclick="parler('trouvons de quoi s\'occuper')">
+        <img src="images/balade.PNG">
+    </div>
+</div>
+
+<script>
+    // --- Fonction de parole standard ---
+    function parler(message) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(message);
+        msg.lang = 'fr-FR';
+        msg.rate = 0.85; 
+        window.speechSynthesis.speak(msg);
+    }
+
+    // --- Redirection vers Douleur ---
+    function allerADouleur() {
+        parler("J'ai mal quelque part");
+        setTimeout(function() {
+            window.location.href = "douleur.html";
+        }, 500);
+    }
+
+    // --- NOUVELLE FONCTION : Redirection vers Inter Dial ---
+    function allerADialogue() {
+        parler("J'ai quelque chose à te dire");
+        setTimeout(function() {
+            window.location.href = "inter_dial.html";
+        }, 500);
+    }
+
+    document.addEventListener('contextmenu', event => event.preventDefault());
+</script>
+
+</body>
+</html>

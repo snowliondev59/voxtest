@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Évaluation Douleur</title>
+    <style>
+        :root { 
+            --primary-color: #2c3e50; 
+            --bg-color: #f4f7f6;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 10px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* BOUTON RETOUR GÉANT */
+        .btn-navigation {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            background-color: #2c3e50;
+            color: white;
+            width: 95%;
+            min-height: 80px;
+            border-radius: 15px;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border: 5px solid #000;
+        }
+
+        /* MISE EN PAGE : CORPS À GAUCHE, JAUGE À DROITE */
+        .main-layout {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-around;
+            align-items: flex-start;
+            width: 100%;
+            max-width: 1200px;
+            gap: 20px;
+        }
+
+        .container-corps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            flex: 2;
+        }
+
+        .body-wrapper {
+            position: relative;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            text-align: center;
+            border: 2px solid #ccc;
+        }
+
+        .body-img {
+            max-height: 60vh;
+            width: auto;
+            min-width: 150px; /* Évite que l'image disparaisse si non chargée */
+            min-height: 300px;
+            cursor: crosshair;
+            background-color: #eee; /* Rectangle gris si l'image manque */
+            display: block;
+        }
+
+        /* JAUGE DE DOULEUR À DROITE */
+        .slider-vertical-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 3px solid #333;
+            flex: 0.5;
+            min-width: 120px;
+        }
+
+        .intensity-display {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            border: 4px solid #333;
+        }
+
+        /* Slider Vertical avec dégradé */
+        input[type=range].vertical-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 60px;
+            height: 350px;
+            border-radius: 30px;
+            background: linear-gradient(to top, #2ecc71, #f1c40f, #e67e22, #e74c3c);
+            outline: none;
+            writing-mode: bt-lr; /* Pour certains navigateurs */
+            -webkit-appearance: slider-vertical; /* Pour Chrome/Safari */
+        }
+
+        /* Points de douleur */
+        .pain-point {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: #e74c3c;
+            border-radius: 50%;
+            border: 4px solid white;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .btn-reset {
+            margin-top: 30px;
+            padding: 25px;
+            background: #e74c3c;
+            color: white;
+            border: 4px solid #c0392b;
+            border-radius: 15px;
+            font-size: 1.8rem;
+            width: 95%;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="clavier image.html" class="btn-navigation"> ⬅ RETOUR AU CLAVIER </a>
+
+    <div class="main-layout">
+        <div class="container-corps">
+            <div class="body-wrapper" id="front-container">
+                <h2 style="font-size: 1.5rem;">DEVANT</h2>
+                <img src="corps_avant.png" alt="Cliquer ici" class="body-img" onclick="addPoint(event, 'front-container')">
+            </div>
+            <div class="body-wrapper" id="back-container">
+                <h2 style="font-size: 1.5rem;">DERRIÈRE</h2>
+                <img src="corps_arriere.png" alt="Cliquer ici" class="body-img" onclick="addPoint(event, 'back-container')">
+            </div>
+        </div>
+
+        <div class="slider-vertical-container">
+            <div id="pain-display" class="intensity-display" style="background-color: #2ecc71;">1</div>
+            <p style="font-weight: bold; font-size: 1.2rem;">TRÈS MAL</p>
+            <input type="range" id="pain-slider" class="vertical-slider" min="1" max="10" value="1" oninput="updatePainValue(this.value)">
+            <p style="font-weight: bold; font-size: 1.2rem;">PAS MAL</p>
+        </div>
+    </div>
+
+    <button class="btn-reset" onclick="resetPoints()">TOUT EFFACER</button>
+
+    <script>
+        function addPoint(event, containerId) {
+            const container = document.getElementById(containerId);
+            const rect = container.getBoundingClientRect();
+            
+            // Calcul précis du clic
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            const point = document.createElement('div');
+            point.className = 'pain-point';
+            point.style.left = x + 'px';
+            point.style.top = y + 'px';
+            container.appendChild(point);
+        }
+
+        function updatePainValue(val) {
+            const display = document.getElementById('pain-display');
+            display.innerText = val;
+
+            // Couleurs pour les personnes handicapées (très contrastées)
+            let color = "";
+            if (val <= 3) color = "#2ecc71"; // Vert
+            else if (val <= 6) color = "#f1c40f"; // Jaune
+            else if (val <= 8) color = "#e67e22"; // Orange
+            else color = "#e74c3c"; // Rouge
+            
+            display.style.backgroundColor = color;
+        }
+
+        function resetPoints() {
+            if(confirm("Voulez-vous tout recommencer ?")) {
+                document.querySelectorAll('.pain-point').forEach(p => p.remove());
+                document.getElementById('pain-slider').value = 1;
+                updatePainValue(1);
+            }
+        }
+    </script>
+</body>
+</html>

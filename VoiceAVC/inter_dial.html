@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interface AAC</title>
+    <style>
+        :root {
+            --accent: #6c5ce7; --sujet: #ffeaa7; --verbe: #55efc4;
+            --cod: #81ecec; --lieu: #fab1a0; --temps: #dfe6e9;
+            --oui: #2ecc71; --non: #e74c3c; --politesse: #a29bfe;
+        }
+        body { font-family: sans-serif; background: #f0f2f5; margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        
+        /* Flèche retour épurée */
+        .back-nav { padding: 10px 20px; background: white; }
+        .btn-back-simple { 
+            background: none; border: none; cursor: pointer; 
+            font-size: 24px; color: #2d3436; display: flex; align-items: center;
+        }
+
+        .construction-zone { display: flex; justify-content: center; gap: 10px; padding: 15px; background: white; min-height: 110px; border-bottom: 1px solid #eee; }
+        .drop-target { width: 90px; height: 110px; border: 2px dashed #ccc; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+        .star-container { flex: 1; display: grid; grid-template-columns: 1fr 3.5fr 1fr; align-items: center; padding: 10px; gap: 10px; }
+        .side-column { display: flex; flex-direction: column; gap: 10px; }
+        .center-menu { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+        .btn-star { background: white; border: none; border-radius: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; padding: 8px; width: 100%; }
+        .btn-star img { width: 45px; height: 45px; pointer-events: none; }
+        .btn-star span { font-size: 11px; font-weight: bold; margin-top: 4px; pointer-events: none; }
+        
+        .cat-main { height: 110px; width: 95px; border-bottom: 5px solid var(--accent); }
+
+        .choice-overlay { position: fixed; bottom: -100%; left: 0; right: 0; background: #f0f2f5; height: 60vh; transition: 0.3s; z-index: 100; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; padding: 30px; border-radius: 30px 30px 0 0; overflow-y: auto; box-shadow: 0 -10px 30px rgba(0,0,0,0.2); }
+        .choice-overlay.open { bottom: 0; }
+
+        .action-bar { padding: 15px; display: flex; justify-content: center; gap: 30px; background: white; }
+        .btn-action { width: 65px; height: 65px; border-radius: 50%; border: none; color: white; font-size: 25px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="back-nav">
+        <button class="btn-back-simple" onclick="window.location.href='ton_fichier_clavier.html'">
+            ← <span style="font-size: 16px; margin-left: 10px;">Retour</span>
+        </button>
+    </div>
+
+    <div class="construction-zone">
+        <div class="drop-target" onclick="this.innerHTML=''"></div>
+        <div class="drop-target" onclick="this.innerHTML=''"></div>
+        <div class="drop-target" onclick="this.innerHTML=''"></div>
+        <div class="drop-target" onclick="this.innerHTML=''"></div>
+        <div class="drop-target" onclick="this.innerHTML=''"></div>
+    </div>
+
+    <div class="star-container">
+        <div class="side-column" id="col-politesse"></div>
+
+        <div class="center-menu">
+            <button class="btn-star cat-main" onclick="openMenu('sujet')" style="border-color: var(--sujet);">
+                <img src="https://cdn-icons-png.flaticon.com/128/1077/1077114.png"><span>QUI ?</span>
+            </button>
+            <button class="btn-star cat-main" onclick="openMenu('verbe')" style="border-color: var(--verbe);">
+                <img src="https://cdn-icons-png.flaticon.com/128/2554/2554042.png"><span>ACTION</span>
+            </button>
+            <button class="btn-star cat-main" onclick="openMenu('cod')" style="border-color: var(--cod);">
+                <img src="https://cdn-icons-png.flaticon.com/128/1162/1162456.png"><span>QUOI ?</span>
+            </button>
+            <button class="btn-star cat-main" onclick="openMenu('lieu')" style="border-color: var(--lieu);">
+                <img src="https://cdn-icons-png.flaticon.com/128/1865/1865269.png"><span>OÙ ?</span>
+            </button>
+            <button class="btn-star cat-main" onclick="openMenu('temps')" style="border-color: var(--temps);">
+                <img src="https://cdn-icons-png.flaticon.com/128/2088/2088617.png"><span>QUAND ?</span>
+            </button>
+        </div>
+
+        <div class="side-column" id="col-rapide"></div>
+    </div>
+
+    <div class="action-bar">
+        <button onclick="resetAll()" class="btn-action" style="background: var(--non);">↺</button>
+        <button onclick="speakPhrase()" class="btn-action" style="background: var(--accent);">🔊</button>
+    </div>
+
+    <div id="choice-overlay" class="choice-overlay" onclick="this.classList.remove('open')"></div>
+
+    <script>
+        // --- TES DONNÉES (Tes contacts sont ICI dans SUJET) ---
+        const LIBRARY = {
+            sujet: [
+                { word: "Moi", label: "Moi", img: "https://cdn-icons-png.flaticon.com/128/1077/1077063.png", color: "var(--sujet)" },
+                { word: "Maman", label: "Maman", img: "https://cdn-icons-png.flaticon.com/128/11494/11494445.png", color: "var(--sujet)" },
+                { word: "Papa", label: "Papa", img: "https://cdn-icons-png.flaticon.com/128/11494/11494444.png", color: "var(--sujet)" },
+                { word: "Le panda", label: "Panda", img: "https://cdn-icons-png.flaticon.com/128/235/235371.png", color: "var(--sujet)" }
+            ],
+            verbe: [
+                { word: "mange", label: "Manger", img: "https://cdn-icons-png.flaticon.com/128/1046/1046857.png", color: "var(--verbe)" }
+            ],
+            cod: [
+                { word: "la chaise", label: "Chaise", img: "https://cdn-icons-png.flaticon.com/128/2503/2503901.png", color: "var(--cod)" }
+            ],
+            lieu: [
+                { word: "à la maison", label: "Maison", img: "https://cdn-icons-png.flaticon.com/128/619/619032.png", color: "var(--lieu)" }
+            ],
+            temps: [
+                { word: "maintenant", label: "Maintenant", img: "https://cdn-icons-png.flaticon.com/128/3563/3563417.png", color: "var(--temps)" }
+            ]
+        };
+
+        const POLITESSE_DATA = [
+            { label: "Bonjour", text: "Bonjour content de te voir!", img: "images/bonjour.png" },
+            { label: "Ça va ?", text: "tu vas bien ?", img: "images/cava.png" },
+            { label: "Au revoir", text: "Au revoir", img: "" }
+        ];
+
+        const RAPIDE_DATA = [
+            { label: "OUI", text: "Oui", img: "https://cdn-icons-png.flaticon.com/128/4436/4436481.png", color: "var(--oui)" },
+            { label: "NON", text: "Non", img: "https://cdn-icons-png.flaticon.com/128/4436/4436559.png", color: "var(--non)" },
+{ label: "QUAND?", text: "QUAND?", img: "images/quand.png", color: "var(--non)" }
+        ];
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'fr-FR';
+            window.speechSynthesis.speak(utter);
+        }
+
+        function init() {
+            const colP = document.getElementById('col-politesse');
+            const colR = document.getElementById('col-rapide');
+            colP.innerHTML = ""; colR.innerHTML = "";
+            POLITESSE_DATA.forEach(b => {
+                const btn = document.createElement('button');
+                btn.className = "btn-star"; btn.style.borderBottom = "4px solid var(--politesse)";
+                btn.innerHTML = `<img src="${b.img}"><span>${b.label}</span>`;
+                btn.onclick = () => speak(b.text);
+                colP.appendChild(btn);
+            });
+            RAPIDE_DATA.forEach(b => {
+                const btn = document.createElement('button');
+                btn.className = "btn-star"; btn.style.border = `3px solid ${b.color}`;
+                btn.innerHTML = `<img src="${b.img}"><span>${b.label}</span>`;
+                btn.onclick = () => speak(b.text);
+                colR.appendChild(btn);
+            });
+        }
+
+        function openMenu(cat) {
+            const overlay = document.getElementById('choice-overlay');
+            overlay.innerHTML = ""; overlay.classList.add('open');
+            LIBRARY[cat].forEach(item => {
+                const b = document.createElement('button');
+                b.className = 'btn-star'; b.style.width = '100px';
+                b.innerHTML = `<img src="${item.img}"><span>${item.label}</span>`;
+                b.onclick = (e) => {
+                    e.stopPropagation();
+                    add(item);
+                    overlay.classList.remove('open');
+                    speak(item.word);
+                };
+                overlay.appendChild(b);
+            });
+        }
+
+        function add(item) {
+            const targets = document.querySelectorAll('.drop-target');
+            for (let t of targets) {
+                if (t.innerHTML === "") {
+                    t.innerHTML = `<div class="btn-star" data-word="${item.word}" style="box-shadow:none; background:transparent; border-bottom:3px solid ${item.color}"><img src="${item.img}" style="width:40px"><span>${item.label}</span></div>`;
+                    return;
+                }
+            }
+        }
+
+        function speakPhrase() {
+            const words = Array.from(document.querySelectorAll('.drop-target div')).map(d => d.dataset.word);
+            speak(words.join(' '));
+        }
+
+        function resetAll() { document.querySelectorAll('.drop-target').forEach(t => t.innerHTML = ""); }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
